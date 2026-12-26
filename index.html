@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khadafi — Photo Editor, Video Editor &amp; Web Developer</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Permanent Marker / Finger Paint untuk aksen hand-drawn & Plus Jakarta Sans untuk teks bersih -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Permanent Marker"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            dark: {
+              950: '#09090D',
+              900: '#111118',
+              800: '#181822',
+              700: '#232332',
+            },
+            accent: {
+              lime: '#C8FA1E',
+              purple: '#6B2CF5',
+              blue: '#26A5FF',
+              orange: '#FF6B35'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Kustomisasi halus untuk animasi mengambang & efek kertas/brush */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 250, 30, 0.5); }
+      50% { box-shadow: 0 0 25px 6px rgba(200, 250, 30, 0.25); }
+    }
+    .btn-lime-glow:hover {
+      animation: pulseGlow 2s infinite;
+    }
+    /* Indikator saat Edit Mode aktif */
+    body.edit-mode [data-editable] {
+      outline: 1.5px dashed rgba(200, 250, 30, 0.65);
+      outline-offset: 4px;
+      border-radius: 6px;
+      cursor: text;
+      transition: outline-color 0.2s, background-color 0.2s;
+    }
+    body.edit-mode [data-editable]:hover,
+    body.edit-mode [data-editable]:focus {
+      outline: 2px solid #C8FA1E;
+      background-color: rgba(200, 250, 30, 0.08);
+    }
+    body.edit-mode .img-edit-trigger {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    .social-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .social-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: inherit;
+        text-decoration: none;
+        transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      }
+
+      .social-links a:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+      }
+
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Plus Jakarta Sans", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-4{left:1rem;right:1rem}.-bottom-3{bottom:-0.75rem}.-left-20{left:-5rem}.-right-24{right:-6rem}.-top-16{top:-4rem}.-top-6{top:-1.5rem}.-top-7{top:-1.75rem}.bottom-0{bottom:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-2{left:0.5rem}.right-2{right:0.5rem}.right-3{right:0.75rem}.right-4{right:1rem}.right-5{right:1.25rem}.right-6{right:1.5rem}.top-20{top:5rem}.top-3{top:0.75rem}.top-44{top:11rem}.top-5{top:1.25rem}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.-ml-6{margin-left:-1.5rem}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-28{height:7rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-80{height:20rem}.h-9{height:2.25rem}.h-full{height:100%}.w-1{width:0.25rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-72{width:18rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-\[175px\]{max-width:175px}.max-w-\[320px\]{max-width:320px}.max-w-\[360px\]{max-width:360px}.max-w-lg{max-width:32rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-12{--tw-rotate:-12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-3{--tw-rotate:-3deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-6{--tw-rotate:-6deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-12{--tw-rotate:12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-6{--tw-rotate:6deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-items-center{justify-items:center}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-10{gap:2.5rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.gap-x-3{column-gap:0.75rem}.gap-y-1{row-gap:0.25rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[28px\]{border-radius:28px}.rounded-\[32px\]{border-radius:32px}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-accent-lime{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.border-accent-purple{--tw-border-opacity:1;border-color:rgb(107 44 245 / var(--tw-border-opacity, 1))}.border-blue-400\/40{border-color:rgb(96 165 250 / 0.4)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-dark-950{--tw-border-opacity:1;border-color:rgb(9 9 13 / var(--tw-border-opacity, 1))}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-gray-500{--tw-border-opacity:1;border-color:rgb(107 114 128 / var(--tw-border-opacity, 1))}.border-red-500\/30{border-color:rgb(239 68 68 / 0.3)}.border-sky-400\/40{border-color:rgb(56 189 248 / 0.4)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.bg-\[\#0D253F\]{--tw-bg-opacity:1;background-color:rgb(13 37 63 / var(--tw-bg-opacity, 1))}.bg-\[\#0D2F27\]{--tw-bg-opacity:1;background-color:rgb(13 47 39 / var(--tw-bg-opacity, 1))}.bg-\[\#10243E\]{--tw-bg-opacity:1;background-color:rgb(16 36 62 / var(--tw-bg-opacity, 1))}.bg-\[\#141E30\]{--tw-bg-opacity:1;background-color:rgb(20 30 48 / var(--tw-bg-opacity, 1))}.bg-\[\#166534\]{--tw-bg-opacity:1;background-color:rgb(22 101 52 / var(--tw-bg-opacity, 1))}.bg-\[\#181822\]{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.bg-\[\#38BDF8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-\[\#3B1D7A\]{--tw-bg-opacity:1;background-color:rgb(59 29 122 / var(--tw-bg-opacity, 1))}.bg-\[\#C8FA1E\]{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.bg-\[\#F472B6\]{--tw-bg-opacity:1;background-color:rgb(244 114 182 / var(--tw-bg-opacity, 1))}.bg-\[\#F97316\]{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-\[\#FACC15\]{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-\[\#FF0000\]{--tw-bg-opacity:1;background-color:rgb(255 0 0 / var(--tw-bg-opacity, 1))}.bg-\[\#FF6B35\]{--tw-bg-opacity:1;background-color:rgb(255 107 53 / var(--tw-bg-opacity, 1))}.bg-accent-blue{--tw-bg-opacity:1;background-color:rgb(38 165 255 / var(--tw-bg-opacity, 1))}.bg-accent-lime{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.bg-accent-orange\/80{background-color:rgb(255 107 53 / 0.8)}.bg-accent-purple{--tw-bg-opacity:1;background-color:rgb(107 44 245 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-dark-800{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.bg-dark-800\/95{background-color:rgb(24 24 34 / 0.95)}.bg-dark-900{--tw-bg-opacity:1;background-color:rgb(17 17 24 / var(--tw-bg-opacity, 1))}.bg-dark-900\/90{background-color:rgb(17 17 24 / 0.9)}.bg-dark-950{--tw-bg-opacity:1;background-color:rgb(9 9 13 / var(--tw-bg-opacity, 1))}.bg-dark-950\/90{background-color:rgb(9 9 13 / 0.9)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-red-500\/15{background-color:rgb(239 68 68 / 0.15)}.fill-current{fill:currentColor}.object-cover{object-fit:cover}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:0.25rem}.pb-12{padding-bottom:3rem}.pb-24{padding-bottom:6rem}.pb-4{padding-bottom:1rem}.pl-4{padding-left:1rem}.pt-1\.5{padding-top:0.375rem}.pt-10{padding-top:2.5rem}.pt-12{padding-top:3rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.font-display{font-family:"Permanent Marker", cursive}.font-sans{font-family:"Plus Jakarta Sans", sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-6xl{font-size:3.75rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-accent-blue{--tw-text-opacity:1;color:rgb(38 165 255 / var(--tw-text-opacity, 1))}.text-accent-lime{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.text-accent-purple{--tw-text-opacity:1;color:rgb(107 44 245 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-dark-950{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-30{opacity:0.3}.opacity-90{opacity:0.9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-accent-lime *::selection{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.selection\:text-dark-950 *::selection{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.selection\:bg-accent-lime::selection{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.selection\:text-dark-950::selection{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.after\:absolute::after{content:var(--tw-content);position:absolute}.after\:bottom-0::after{content:var(--tw-content);bottom:0px}.after\:left-0::after{content:var(--tw-content);left:0px}.after\:h-0\.5::after{content:var(--tw-content);height:0.125rem}.after\:w-full::after{content:var(--tw-content);width:100%}.after\:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after\:bg-accent-lime::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.after\:content-\[\'\'\]::after{--tw-content:'';content:var(--tw-content)}.hover\:-translate-y-1\.5:hover{--tw-translate-y:-0.375rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-accent-lime:hover{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.hover\:border-accent-lime\/50:hover{border-color:rgb(200 250 30 / 0.5)}.hover\:border-accent-lime\/60:hover{border-color:rgb(200 250 30 / 0.6)}.hover\:border-red-500\/50:hover{border-color:rgb(239 68 68 / 0.5)}.hover\:bg-accent-lime:hover{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.hover\:bg-dark-700:hover{--tw-bg-opacity:1;background-color:rgb(35 35 50 / var(--tw-bg-opacity, 1))}.hover\:bg-dark-800:hover{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.hover\:text-accent-lime:hover{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.hover\:text-dark-950:hover{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:-translate-y-1{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:border-accent-lime{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.group:hover .group-hover\:bg-accent-lime{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-accent-lime{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-dark-950{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:left-4{left:1rem}.sm\:right-6{right:1.5rem}.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:h-12{height:3rem}.sm\:h-20{height:5rem}.sm\:h-9{height:2.25rem}.sm\:w-12{width:3rem}.sm\:w-20{width:5rem}.sm\:w-9{width:2.25rem}.sm\:w-96{width:24rem}.sm\:max-w-\[400px\]{max-width:400px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:gap-8{gap:2rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:pl-48{padding-left:12rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:w-auto{width:auto}.md\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-8xl{font-size:6rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:block{display:block}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:p-10{padding:2.5rem}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Plus Jakarta Sans", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-4{left:1rem;right:1rem}.-bottom-3{bottom:-0.75rem}.-left-20{left:-5rem}.-right-24{right:-6rem}.-top-16{top:-4rem}.-top-6{top:-1.5rem}.-top-7{top:-1.75rem}.bottom-0{bottom:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-2{left:0.5rem}.right-2{right:0.5rem}.right-3{right:0.75rem}.right-4{right:1rem}.right-5{right:1.25rem}.right-6{right:1.5rem}.top-20{top:5rem}.top-3{top:0.75rem}.top-44{top:11rem}.top-5{top:1.25rem}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.-ml-6{margin-left:-1.5rem}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-28{height:7rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-80{height:20rem}.h-9{height:2.25rem}.h-full{height:100%}.w-1{width:0.25rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-72{width:18rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-\[175px\]{max-width:175px}.max-w-\[320px\]{max-width:320px}.max-w-\[360px\]{max-width:360px}.max-w-lg{max-width:32rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-12{--tw-rotate:-12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-3{--tw-rotate:-3deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-6{--tw-rotate:-6deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-12{--tw-rotate:12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-6{--tw-rotate:6deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-items-center{justify-items:center}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-10{gap:2.5rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.gap-x-3{column-gap:0.75rem}.gap-y-1{row-gap:0.25rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[28px\]{border-radius:28px}.rounded-\[32px\]{border-radius:32px}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-accent-lime{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.border-accent-purple{--tw-border-opacity:1;border-color:rgb(107 44 245 / var(--tw-border-opacity, 1))}.border-blue-400\/40{border-color:rgb(96 165 250 / 0.4)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-dark-950{--tw-border-opacity:1;border-color:rgb(9 9 13 / var(--tw-border-opacity, 1))}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-gray-500{--tw-border-opacity:1;border-color:rgb(107 114 128 / var(--tw-border-opacity, 1))}.border-red-500\/30{border-color:rgb(239 68 68 / 0.3)}.border-sky-400\/40{border-color:rgb(56 189 248 / 0.4)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.bg-\[\#0D253F\]{--tw-bg-opacity:1;background-color:rgb(13 37 63 / var(--tw-bg-opacity, 1))}.bg-\[\#0D2F27\]{--tw-bg-opacity:1;background-color:rgb(13 47 39 / var(--tw-bg-opacity, 1))}.bg-\[\#10243E\]{--tw-bg-opacity:1;background-color:rgb(16 36 62 / var(--tw-bg-opacity, 1))}.bg-\[\#141E30\]{--tw-bg-opacity:1;background-color:rgb(20 30 48 / var(--tw-bg-opacity, 1))}.bg-\[\#166534\]{--tw-bg-opacity:1;background-color:rgb(22 101 52 / var(--tw-bg-opacity, 1))}.bg-\[\#181822\]{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.bg-\[\#38BDF8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-\[\#3B1D7A\]{--tw-bg-opacity:1;background-color:rgb(59 29 122 / var(--tw-bg-opacity, 1))}.bg-\[\#C8FA1E\]{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.bg-\[\#F472B6\]{--tw-bg-opacity:1;background-color:rgb(244 114 182 / var(--tw-bg-opacity, 1))}.bg-\[\#F97316\]{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-\[\#FACC15\]{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-\[\#FF0000\]{--tw-bg-opacity:1;background-color:rgb(255 0 0 / var(--tw-bg-opacity, 1))}.bg-\[\#FF6B35\]{--tw-bg-opacity:1;background-color:rgb(255 107 53 / var(--tw-bg-opacity, 1))}.bg-accent-blue{--tw-bg-opacity:1;background-color:rgb(38 165 255 / var(--tw-bg-opacity, 1))}.bg-accent-lime{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.bg-accent-orange\/80{background-color:rgb(255 107 53 / 0.8)}.bg-accent-purple{--tw-bg-opacity:1;background-color:rgb(107 44 245 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-dark-800{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.bg-dark-800\/95{background-color:rgb(24 24 34 / 0.95)}.bg-dark-900{--tw-bg-opacity:1;background-color:rgb(17 17 24 / var(--tw-bg-opacity, 1))}.bg-dark-900\/90{background-color:rgb(17 17 24 / 0.9)}.bg-dark-950{--tw-bg-opacity:1;background-color:rgb(9 9 13 / var(--tw-bg-opacity, 1))}.bg-dark-950\/90{background-color:rgb(9 9 13 / 0.9)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-red-500\/15{background-color:rgb(239 68 68 / 0.15)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.fill-current{fill:currentColor}.object-cover{object-fit:cover}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pb-1{padding-bottom:0.25rem}.pb-12{padding-bottom:3rem}.pb-24{padding-bottom:6rem}.pb-4{padding-bottom:1rem}.pl-4{padding-left:1rem}.pt-1\.5{padding-top:0.375rem}.pt-10{padding-top:2.5rem}.pt-12{padding-top:3rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.font-display{font-family:"Permanent Marker", cursive}.font-sans{font-family:"Plus Jakarta Sans", sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-6xl{font-size:3.75rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-accent-blue{--tw-text-opacity:1;color:rgb(38 165 255 / var(--tw-text-opacity, 1))}.text-accent-lime{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.text-accent-purple{--tw-text-opacity:1;color:rgb(107 44 245 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-dark-950{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-30{opacity:0.3}.opacity-90{opacity:0.9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-accent-lime *::selection{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.selection\:text-dark-950 *::selection{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.selection\:bg-accent-lime::selection{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.selection\:text-dark-950::selection{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.after\:absolute::after{content:var(--tw-content);position:absolute}.after\:bottom-0::after{content:var(--tw-content);bottom:0px}.after\:left-0::after{content:var(--tw-content);left:0px}.after\:h-0\.5::after{content:var(--tw-content);height:0.125rem}.after\:w-full::after{content:var(--tw-content);width:100%}.after\:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after\:bg-accent-lime::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.after\:content-\[\'\'\]::after{--tw-content:'';content:var(--tw-content)}.hover\:-translate-y-1\.5:hover{--tw-translate-y:-0.375rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-accent-lime:hover{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.hover\:border-accent-lime\/50:hover{border-color:rgb(200 250 30 / 0.5)}.hover\:border-accent-lime\/60:hover{border-color:rgb(200 250 30 / 0.6)}.hover\:border-red-500\/50:hover{border-color:rgb(239 68 68 / 0.5)}.hover\:bg-accent-lime:hover{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.hover\:bg-dark-700:hover{--tw-bg-opacity:1;background-color:rgb(35 35 50 / var(--tw-bg-opacity, 1))}.hover\:bg-dark-800:hover{--tw-bg-opacity:1;background-color:rgb(24 24 34 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.hover\:text-accent-lime:hover{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.hover\:text-dark-950:hover{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:-translate-y-1{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:border-accent-lime{--tw-border-opacity:1;border-color:rgb(200 250 30 / var(--tw-border-opacity, 1))}.group:hover .group-hover\:bg-accent-lime{--tw-bg-opacity:1;background-color:rgb(200 250 30 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-accent-lime{--tw-text-opacity:1;color:rgb(200 250 30 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-dark-950{--tw-text-opacity:1;color:rgb(9 9 13 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:left-4{left:1rem}.sm\:right-6{right:1.5rem}.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:h-12{height:3rem}.sm\:h-20{height:5rem}.sm\:h-9{height:2.25rem}.sm\:w-12{width:3rem}.sm\:w-20{width:5rem}.sm\:w-9{width:2.25rem}.sm\:w-96{width:24rem}.sm\:max-w-\[400px\]{max-width:400px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:gap-8{gap:2rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:pl-48{padding-left:12rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:w-auto{width:auto}.md\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-8xl{font-size:6rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:block{display:block}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:p-10{padding:2.5rem}}</style></head>
+<body class="bg-dark-950 text-white font-sans antialiased overflow-x-hidden selection:bg-accent-lime selection:text-dark-950">
+
+  <!-- ================= DEKORASI LATAR BLOB UNGU & BIRU ================= -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <!-- Blob Ungu Kiri Atas -->
+    <svg class="absolute -top-16 -left-20 w-72 sm:w-96 text-accent-purple opacity-90" viewBox="0 0 300 300" fill="currentColor">
+      <path d="M48.5,-65.4C62.2,-55.8,72.1,-40.6,76.8,-24.2C81.5,-7.8,81,9.8,74.3,24.8C67.6,39.8,54.7,52.2,40.1,60.6C25.5,69,9.2,73.4,-7.5,73.7C-24.2,74,-41.3,70.2,-54.8,60.4C-68.3,50.6,-78.2,34.8,-81.5,17.8C-84.8,0.8,-81.5,-17.4,-72.2,-32.2C-62.9,-47,-47.6,-58.4,-32.1,-67.2C-16.6,-76,-0.9,-82.2,14.2,-79.6C29.3,-77,34.8,-75,48.5,-65.4Z" transform="translate(130 120)"></path>
+    </svg>
+    <!-- Aksen Oranye Kanan Tengah -->
+    <div class="hidden lg:block absolute top-44 -right-24 w-64 h-80 bg-accent-orange/80 rounded-full blur-3xl opacity-30"></div>
+  </div>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="relative z-30 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between">
+    <!-- Logo Brand -->
+    <a href="#" class="font-display text-2xl sm:text-3xl tracking-wider text-white hover:scale-105 transition-transform">
+      <span data-editable="true" spellcheck="false">Sidapi's Web</span><span class="text-accent-lime" style="color: rgb(200, 250, 30);">.</span>
+    </a>
+
+    <!-- Navigasi Desktop -->
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+      <a href="#home" class="text-white relative pb-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-0.5 after:bg-accent-lime after:rounded-full">Home</a>
+      <a href="#projects" class="hover:text-white transition-colors">Karya</a>
+      <a href="#about" class="hover:text-white transition-colors">About</a>
+      <a href="#skills" class="hover:text-white transition-colors">Skills</a>
+      <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+    </nav>
+
+    <!-- Tombol Hamburger Bulat Ungu -->
+    <button id="mobileMenuBtn" aria-label="Buka Menu" class="w-11 h-11 rounded-full bg-accent-purple hover:bg-purple-500 text-white flex items-center justify-center shadow-lg transition-transform active:scale-95">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" aria-hidden="true" class="lucide lucide-menu w-5 h-5"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+    </button>
+  </header>
+
+  <!-- Dropdown Mobile Menu -->
+  <div id="mobileMenu" class="hidden fixed inset-x-4 top-20 z-50 bg-dark-800/95 backdrop-blur-md border border-white/10 rounded-3xl p-6 shadow-2xl md:hidden">
+    <div class="flex flex-col gap-4 text-base font-semibold">
+      <a href="#home" class="mobile-link text-accent-lime" style="color: rgb(200, 250, 30);">Home</a>
+      <a href="#projects" class="mobile-link text-gray-200 hover:text-white">Karya</a>
+      <a href="#skills" class="mobile-link text-gray-200 hover:text-white">Skills</a>
+      <a href="#about" class="mobile-link text-gray-200 hover:text-white">About</a>
+      <a href="#contact" class="mobile-link text-gray-200 hover:text-white">Contact</a>
+    </div>
+  </div>
+
+  <!-- ================= HERO SECTION ================= -->
+  <main id="home" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+      <!-- Kolom Kiri: Teks Hand-Drawn & CTA -->
+      <div class="lg:col-span-7 relative">
+        <!-- Teks "Hey, I'm" + Panah Doodle -->
+        <div class="inline-flex items-center gap-2 mb-1">
+          <span data-editable="true" class="font-display text-xl sm:text-2xl text-gray-200 -rotate-3 inline-block" spellcheck="false">Hey,</span>
+          <svg class="w-6 h-6 text-gray-300 translate-y-2" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M6 8 C 12 20, 22 22, 28 22 M 23 17 L 29 22 L 23 27"></path>
+          </svg>
+          <span data-editable="true" class="font-display text-3xl sm:text-4xl text-white ml-1" spellcheck="false">I'm</span>
+        </div>
+
+        <!-- Judul Utama "DIKSHANT" dengan Mahkota Doodle -->
+        <div class="relative inline-block">
+          <!-- Mahkota Doodle Kuning di Atas Kanan -->
+          <svg class="w-10 h-10 sm:w-12 sm:h-12 text-accent-lime absolute -top-7 right-2 sm:right-6 rotate-12" viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="color: rgb(200, 250, 30);">
+            <path d="M8 40 L12 16 L26 28 L34 10 L44 26 L54 14 L50 40 Z"></path>
+          </svg>
+
+          <h1 data-editable="true" class="font-display text-6xl sm:text-7xl md:text-8xl tracking-wide text-white leading-none" spellcheck="false">
+            Khadafi</h1>
+
+          <!-- Goresan Kuas Lime di Bawah Nama -->
+          <svg class="w-full h-5 text-accent-lime mt-1" viewBox="0 0 400 20" fill="none" style="color: rgb(200, 250, 30);">
+            <path d="M6 14 C 110 5, 290 4, 394 11" stroke="currentColor" stroke-width="8" stroke-linecap="round"></path>
+          </svg>
+        </div>
+
+        <!-- Subjudul Profesi -->
+        <p class="mt-5 text-base sm:text-lg font-medium text-gray-200 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span data-editable="true" spellcheck="false">Photo Editor</span>
+          <span class="text-accent-lime" style="color: rgb(200, 250, 30);">•</span>
+          <span data-editable="true" spellcheck="false">Video Editor</span>
+          <span class="text-accent-lime" style="color: rgb(200, 250, 30);">•</span>
+          <span data-editable="true" spellcheck="false">Web Developer</span>
+        </p>
+
+        <!-- Tombol Aksi + Panah Melengkung -->
+        <div class="mt-8 flex flex-wrap items-center gap-4 relative">
+          <!-- Panah Doodle Samping Kiri -->
+          <svg class="hidden sm:block w-10 h-14 text-gray-300 -ml-6 mr-1" viewBox="0 0 40 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M22 4 C 6 18, 6 40, 26 50 M 18 53 L 28 51 L 24 41"></path>
+          </svg>
+
+          <!-- Tombol View Projects -->
+          <a href="#projects" class="inline-flex items-center gap-2 bg-dark-900/90 hover:bg-dark-800 border border-white/15 text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-full transition-all hover:border-accent-lime/50">
+            <span data-editable="true" spellcheck="false">View Projects</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-4 h-4 text-accent-lime" style="color: rgb(200, 250, 30);"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </a>
+        </div>
+
+        <!-- Doodle Wajah Tersenyum & Petir -->
+        <div class="mt-6 flex items-center gap-6 pl-4 sm:pl-48 opacity-90">
+          <!-- Smiley Doodle -->
+          <svg class="w-9 h-9 text-accent-lime -rotate-12" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" style="color: rgb(200, 250, 30);">
+            <circle cx="25" cy="25" r="20"></circle>
+            <circle cx="18" cy="20" r="1.5" fill="currentColor"></circle>
+            <circle cx="32" cy="20" r="1.5" fill="currentColor"></circle>
+            <path d="M16 29 Q25 37 34 29"></path>
+          </svg>
+          <!-- Lightning Bolt -->
+          <svg class="w-8 h-9 text-accent-lime rotate-6" viewBox="0 0 40 50" fill="currentColor" style="color: rgb(200, 250, 30);">
+            <path d="M22 2 L6 28 H20 L16 48 L34 20 H20 Z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Ilustrasi Karakter Kartun SVG + Speech Bubble -->
+      <div class="lg:col-span-5 relative flex justify-center items-center">
+        <!-- Speech Bubble "LET'S CREATE SOMETHING AWESOME!" -->
+        <div class="animate-float absolute -top-6 left-2 sm:left-4 z-20 bg-accent-blue text-dark-950 px-4 py-3 rounded-[28px] shadow-xl -rotate-6 max-w-[175px] text-center border-2 border-dark-950">
+          <p data-editable="true" class="font-display text-xs sm:text-sm leading-tight tracking-wide" spellcheck="false">
+            LET'S CREATE SOMETHING AWESOME!
+          </p>
+          <!-- Ekor Balon Kata -->
+          <svg class="w-5 h-5 text-accent-blue absolute -bottom-3 right-6" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M0 0 L18 0 L12 18 Z"></path>
+          </svg>
+        </div>
+
+        <!-- Ilustrasi Karakter Kartun Interaktif (Bisa diganti foto/avatar sendiri) -->
+        <div id="heroAvatarContainer" class="group relative w-full max-w-[360px] sm:max-w-[400px] aspect-square flex items-center justify-center rounded-3xl"><button onclick="openImageEditor('heroAvatarContainer', 'Avatar / Ilustrasi Utama')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-3 right-3 z-30 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition-all cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+            Ganti Karakter
+          </button><img src="foto2.jpeg" alt="Custom Avatar" class="w-full h-full object-cover rounded-3xl border-2 border-accent-lime shadow-2xl" style="border-color: rgb(200, 250, 30);"></div>
+      </div>
+    </div>
+
+    <!-- Indikator Scroll Down -->
+    <div class="mt-4 flex justify-center">
+      <a href="#about" class="inline-flex items-center gap-2 text-xs text-gray-400 hover:text-white transition-colors">
+        <span class="w-5 h-8 rounded-full border border-gray-500 flex justify-center pt-1.5">
+          <span class="w-1 h-2 rounded-full bg-accent-lime animate-bounce" style="background-color: rgb(200, 250, 30);"></span>
+        </span>
+        <span>Scroll Down</span>
+      </a>
+    </div>
+  </main>
+
+  <!-- ================= ABOUT ME SECTION ================= -->
+  <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-6">
+    <div class="bg-dark-900 border border-white/10 rounded-[32px] p-6 sm:p-8 lg:p-10 shadow-2xl relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- Kartu Sketsa Karakter Hitam-Putih di Atas Latar Lime -->
+        <div class="lg:col-span-4 relative max-w-[320px] w-full mx-auto">
+          <button onclick="openImageEditor('aboutImgContainer', 'Foto / Sketsa About Me')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-3 right-3 z-20 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1 transition-all cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Ganti Foto
+          </button>
+
+          <div id="aboutImgContainer" class="rounded-2xl overflow-hidden bg-accent-lime p-4 sm:p-5 relative aspect-square flex flex-col justify-between border-2 border-dark-950" style="background-color: rgb(200, 250, 30);"><img src="foto.jpeg" alt="Foto Khadafi" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+        </div>
+
+        <!-- Deskripsi About Me -->
+        <div class="lg:col-span-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-lg">
+            <h2 data-editable="true" class="font-display text-2xl sm:text-3xl tracking-wide text-white" spellcheck="false">ABOUT ME</h2>
+            <p data-editable="true" class="text-gray-300 text-sm sm:text-base leading-relaxed" spellcheck="false">Saya adalah seorang Mahasiswa IT yang memiliki antusiasme tinggi terhadap dunia teknologi. Saya memiliki minat dalam bidang teknologi informasi, khususnya Programming, Web Development, dan Cyber Security. Selain itu, saya juga aktif terjun dalam dunia komunitas gaming, khususnya Minecraft, sebagai seorang Minecraft Server Developer. Saya memiliki pengalaman dalam mengelola, mengembangkan, serta melakukan konfigurasi server Minecraft, sehingga menciptakan pengalaman bermain yang menarik bagi komunitas.&nbsp;<span style="font-size: 1rem;">Tidak hanya di bidang teknologi, saya juga memiliki kemampuan dalam bidang desain dan multimedia, seperti editing logo serta video untuk menghasilkan konten visual yang kreatif dan menarik.</span></p>
+            <div class="pt-2">
+            </div>
+          </div>
+
+          <!-- Corets Zigzag Ungu di Kanan -->
+          <svg class="hidden sm:block w-24 h-12 text-accent-purple shrink-0" viewBox="0 0 100 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 28 L24 12 L38 28 L58 12 L72 28 L94 12"></path>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURED PROJECTS SECTION ================= -->
+  <section id="projects" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-8">
+    <!-- Header Section -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <h2 data-editable="true" class="font-display text-2xl sm:text-3xl tracking-wide text-white" spellcheck="false">HASIL KARYA SAYA</h2>
+        <!-- Garis Gelombang Ungu -->
+        <svg class="w-14 h-4 text-accent-purple" viewBox="0 0 60 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+          <path d="M2 10 Q 15 2, 28 10 T 56 10"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Grid 4 Kartu Proyek -->
+    <div id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+      <!-- Kartu 1: RUN! -->
+      <article data-category="2D Animation" onclick="handleProjectCardClick(this)" class="project-card group bg-dark-900 border border-white/10 hover:border-accent-lime/60 rounded-3xl p-3.5 cursor-pointer transition-all hover:-translate-y-1.5 shadow-lg relative">
+        <button onclick="event.stopPropagation(); openImageEditor('projThumb1', 'Gambar Proyek 1')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-5 right-5 z-20 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1 transition-all cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3 h-3"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Ganti
+        </button>
+        <div id="projThumb1" class="rounded-2xl overflow-hidden aspect-square bg-[#FACC15] relative"><img src="logo.jpeg" alt="Logo VARLIGA SV" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+        <div class="pt-4 pb-1 px-1.5 flex items-end justify-between">
+          <div>
+            <h3 data-editable="true" class="proj-title font-display text-lg tracking-wider text-white group-hover:text-accent-lime transition-colors" spellcheck="false">VARLIGA SV</h3>
+            <p data-editable="true" class="proj-cat text-xs text-gray-400 mt-0.5" spellcheck="false">Logo Server Minecraft</p>
+            <p class="proj-desc hidden">Logo server milik saya sendiri yaitu VARLIGA SV spesial Hari Kemerdekaan</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-dark-800 group-hover:bg-accent-lime group-hover:text-dark-950 flex items-center justify-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-4 h-4"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </span>
+        </div>
+      </article>
+
+      <!-- Kartu 2: DAYDREAMS -->
+      <article data-category="Motion Graphics" onclick="handleProjectCardClick(this)" class="project-card group bg-dark-900 border border-white/10 hover:border-accent-lime/60 rounded-3xl p-3.5 cursor-pointer transition-all hover:-translate-y-1.5 shadow-lg relative">
+        <button onclick="event.stopPropagation(); openImageEditor('projThumb2', 'Gambar Proyek 2')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-5 right-5 z-20 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1 transition-all cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3 h-3"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Ganti
+        </button>
+        <div id="projThumb2" class="rounded-2xl overflow-hidden aspect-square bg-[#F97316] relative"><img src="logo3.jpeg" alt="Logo VARLIGA SMP" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+        <div class="pt-4 pb-1 px-1.5 flex items-end justify-between">
+          <div>
+            <h3 data-editable="true" class="proj-title font-display text-lg tracking-wider text-white group-hover:text-accent-lime transition-colors" spellcheck="false">VARLIGA SMP</h3>
+            <p data-editable="true" class="proj-cat text-xs text-gray-400 mt-0.5" spellcheck="false">Logo Server Minecraft</p>
+            <p class="proj-desc hidden">Logo server utama saya VARLIGA SMP</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-dark-800 group-hover:bg-accent-lime group-hover:text-dark-950 flex items-center justify-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-4 h-4"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </span>
+        </div>
+      </article>
+
+      <!-- Kartu 3: LOST SIGNAL -->
+      <article data-category="2D Animation" onclick="handleProjectCardClick(this)" class="project-card group bg-dark-900 border border-white/10 hover:border-accent-lime/60 rounded-3xl p-3.5 cursor-pointer transition-all hover:-translate-y-1.5 shadow-lg relative">
+        <button onclick="event.stopPropagation(); openImageEditor('projThumb3', 'Gambar Proyek 3')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-5 right-5 z-20 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1 transition-all cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3 h-3"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Ganti
+        </button>
+        <div id="projThumb3" class="rounded-2xl overflow-hidden aspect-square bg-[#3B1D7A] relative"><img src="logo4.jpeg" alt="Logo SANES" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+        <div class="pt-4 pb-1 px-1.5 flex items-end justify-between">
+          <div>
+            <h3 data-editable="true" class="proj-title font-display text-lg tracking-wider text-white group-hover:text-accent-lime transition-colors" spellcheck="false">SANES</h3>
+            <p data-editable="true" class="proj-cat text-xs text-gray-400 mt-0.5" spellcheck="false">Logo Guild Free Fire</p>
+            <p class="proj-desc hidden">Logo guild free fire milik saya pada saat itu</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-dark-800 group-hover:bg-accent-lime group-hover:text-dark-950 flex items-center justify-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-4 h-4"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </span>
+        </div>
+      </article>
+
+      <!-- Kartu 4: GROOVY TUNES -->
+      <article data-category="Motion Graphics" onclick="handleProjectCardClick(this)" class="project-card group bg-dark-900 border border-white/10 hover:border-accent-lime/60 rounded-3xl p-3.5 cursor-pointer transition-all hover:-translate-y-1.5 shadow-lg relative">
+        <button onclick="event.stopPropagation(); openImageEditor('projThumb4', 'Gambar Proyek 4')" class="img-edit-trigger opacity-0 pointer-events-none absolute top-5 right-5 z-20 bg-dark-950/90 hover:bg-accent-lime hover:text-dark-950 text-white border border-white/20 text-xs font-bold px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1 transition-all cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3 h-3"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Ganti
+        </button>
+        <div id="projThumb4" class="rounded-2xl overflow-hidden aspect-square bg-[#166534] relative"><img src="logo2.jpeg" alt="Logo TF" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"></div>
+        <div class="pt-4 pb-1 px-1.5 flex items-end justify-between">
+          <div>
+            <h3 data-editable="true" class="proj-title font-display text-lg tracking-wider text-white group-hover:text-accent-lime transition-colors" spellcheck="false">TF</h3>
+            <p data-editable="true" class="proj-cat text-xs text-gray-400 mt-0.5" spellcheck="false">Logo Guild Free Fire</p>
+            <p class="proj-desc hidden">Guild free fire milik orang yang saya buatkan logonya</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-dark-800 group-hover:bg-accent-lime group-hover:text-dark-950 flex items-center justify-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-4 h-4"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </span>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ================= KARYA TAMBAHAN (WEBSITE KOMUNITAS & SHORT MOVIE MINECRAFT) ================= -->
+    <div class="mt-8 space-y-5">
+
+      <!-- 1. Hasil Karya Website Komunitas Minecraft -->
+      <div class="bg-dark-900 border border-white/10 hover:border-accent-lime/50 rounded-3xl p-6 sm:p-8 shadow-xl transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe" aria-hidden="true" class="lucide lucide-globe w-3.5 h-3.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+            <span data-editable="true" spellcheck="false">MINECRAFT COMMUNITY</span>
+          </div>
+          <h3 data-editable="true" class="font-display text-2xl sm:text-3xl tracking-wide text-white" spellcheck="false">WEBSITE KOMUNITAS MINECRAFT</h3>
+          <p data-editable="true" class="text-gray-300 text-sm sm:text-base leading-relaxed" spellcheck="false">
+            Website resmi komunitas minecraft kami bernama VORTHALION FAMILIA.</p>
+        </div>
+
+        <div class="shrink-0 w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <a id="mcWebsiteLink" href="https://vorthalion.netlify.app/" target="_blank" rel="noopener noreferrer" onclick="handleCustomLinkClick(event, this, 'Link Website Komunitas Minecraft')" class="inline-flex items-center justify-center gap-2.5 bg-accent-lime text-dark-950 font-bold text-sm px-6 py-3.5 rounded-full hover:scale-105 transition-transform shadow-lg" style="background-color: rgb(200, 250, 30);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-4 h-4"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+            <span data-editable="true" spellcheck="false">Kunjungi Website</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Hasil Karya Short Movie Game Minecraft -->
+      <div class="bg-dark-900 border border-white/10 hover:border-red-500/50 rounded-3xl p-6 sm:p-8 shadow-xl transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 bg-red-500/15 text-red-400 border border-red-500/30 text-xs font-bold px-3 py-1 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clapperboard" aria-hidden="true" class="lucide lucide-clapperboard w-3.5 h-3.5"><path d="m12.296 3.464 3.02 3.956"></path><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"></path><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m6.18 5.276 3.1 3.899"></path></svg>
+            <span data-editable="true" spellcheck="false">MINECRAFT SHORT MOVIE</span>
+          </div>
+          <h3 data-editable="true" class="font-display text-2xl sm:text-3xl tracking-wide text-white" spellcheck="false">
+          FILM PENDEK MINECRAFT</h3>
+          <p data-editable="true" class="text-gray-300 text-sm sm:text-base leading-relaxed" spellcheck="false">
+            Film pendek sinematik yang dibuat di dalam dunia game Minecraft dengan alur cerita tentang misteri sebuah desa fantasi. Dibuat 3 tahun yang lalu.</p>
+        </div>
+
+        <div class="shrink-0 w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <a id="mcYoutubeLink" href="https://youtu.be/vxRpCeeQlUg?si=nEkkILlcbLEEm_QG" target="_blank" rel="noopener noreferrer" onclick="handleCustomLinkClick(event, this, 'Link YouTube Short Movie Minecraft')" class="inline-flex items-center justify-center gap-2.5 bg-[#FF0000] hover:bg-red-600 text-white font-bold text-sm px-6 py-3.5 rounded-full hover:scale-105 transition-transform shadow-lg">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span data-editable="true" spellcheck="false">Tonton di YouTube</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SKILLS SECTION ================= -->
+  <section id="skills" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-10">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+
+      <!-- Judul Skills -->
+      <div class="shrink-0">
+        <h2 data-editable="true" class="font-display text-2xl sm:text-3xl tracking-wide text-white -rotate-3" spellcheck="false">SKILLS</h2>
+      </div>
+
+      <!-- 5 Ikon Software (PixelLab, Visual Studio Code, Pterodactyl Panel, Alight Motion, CapCut) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 sm:gap-8 flex-1 justify-items-center w-full max-w-3xl mx-auto">
+        <!-- PixelLab -->
+        <div class="flex flex-col items-center text-center group">
+          <div data-editable="true" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0D253F] border border-sky-400/40 flex items-center justify-center text-sky-400 font-extrabold text-2xl sm:text-3xl shadow-lg group-hover:-translate-y-1 transition-transform" spellcheck="false">
+            P
+          </div>
+          <span data-editable="true" class="text-xs sm:text-sm font-medium text-gray-300 mt-3 leading-tight" spellcheck="false">PixelLab</span>
+        </div>
+
+        <!-- Visual Studio Code -->
+        <div class="flex flex-col items-center text-center group">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#10243E] border border-blue-400/40 flex items-center justify-center text-blue-400 shadow-lg group-hover:-translate-y-1 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="code-2" aria-hidden="true" class="lucide lucide-code-2 w-8 h-8 sm:w-9 sm:h-9"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>
+          </div>
+          <span data-editable="true" class="text-xs sm:text-sm font-medium text-gray-300 mt-3 leading-tight" spellcheck="false">Visual Studio<br>Code</span>
+        </div>
+
+        <!-- Pterodactyl Panel -->
+        <div class="flex flex-col items-center text-center group">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#141E30] border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-lg group-hover:-translate-y-1 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="server" aria-hidden="true" class="lucide lucide-server w-8 h-8 sm:w-9 sm:h-9"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></svg>
+          </div>
+          <span data-editable="true" class="text-xs sm:text-sm font-medium text-gray-300 mt-3 leading-tight" spellcheck="false">Pterodactyl<br>Panel</span>
+        </div>
+
+        <!-- Alight Motion -->
+        <div class="flex flex-col items-center text-center group">
+          <div data-editable="true" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0D2F27] border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-extrabold text-xl sm:text-2xl shadow-lg group-hover:-translate-y-1 transition-transform" spellcheck="false">
+            AM
+          </div>
+          <span data-editable="true" class="text-xs sm:text-sm font-medium text-gray-300 mt-3 leading-tight" spellcheck="false">Alight<br>Motion</span>
+        </div>
+
+        <!-- CapCut -->
+        <div class="flex flex-col items-center text-center group col-span-2 sm:col-span-1">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#181822] border border-white/30 flex items-center justify-center text-white shadow-lg group-hover:-translate-y-1 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="scissors" aria-hidden="true" class="lucide lucide-scissors w-8 h-8 sm:w-9 sm:h-9"><circle cx="6" cy="6" r="3"></circle><path d="M8.12 8.12 12 12"></path><path d="M20 4 8.12 15.88"></path><circle cx="6" cy="18" r="3"></circle><path d="M14.8 14.8 20 20"></path></svg>
+          </div>
+          <span data-editable="true" class="text-xs sm:text-sm font-medium text-gray-300 mt-3 leading-tight" spellcheck="false">CapCut</span>
+        </div>
+      </div>
+
+      <!-- Doodle Spiral Ungu di Kanan -->
+      <svg class="hidden lg:block w-20 h-16 text-accent-purple shrink-0" viewBox="0 0 90 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+        <path d="M6 50 C 20 10, 50 10, 42 40 C 35 62, 18 45, 36 25 C 54 6, 78 22, 82 55"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER / CONTACT SECTION ================= -->
+  <footer id="contact" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-24">
+    <div class="border-t border-white/10 pt-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      
+      <!-- Kiri: Slogan Hand-drawn "LET'S MAKE SOMETHING DOPE!" -->
+      <div>
+        <h3 class="font-display text-2xl sm:text-3xl leading-snug text-white">
+          <span data-editable="true" spellcheck="false">LET'S MAKE</span><br>
+          <span data-editable="true" spellcheck="false">SOMETHING</span>
+          <span data-editable="true" class="inline-block text-accent-lime border-2 border-accent-purple rounded-full px-3.5 py-0.5 -rotate-3 ml-1" spellcheck="false" style="color: rgb(200, 250, 30);">
+            DOPE!
+          </span>
+        </h3>
+      </div>
+
+      <!-- Tengah: Kontak Email (Klik untuk salin) & Lokasi -->
+      <div class="space-y-3 text-sm text-gray-300">
+        <button onclick="copyEmail()" class="flex items-center gap-3 hover:text-accent-lime transition-colors cursor-pointer group" title="Klik untuk menyalin email">
+          <span class="w-9 h-9 rounded-full bg-dark-900 border border-white/10 flex items-center justify-center group-hover:border-accent-lime">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" aria-hidden="true" class="lucide lucide-mail w-4 h-4 text-gray-300 group-hover:text-accent-lime"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
+          </span>
+          <span id="emailText" data-editable="true" spellcheck="false">sidapibussines@coomingsoon<br></span>
+          <span id="copyBadge" class="text-xs bg-accent-lime text-dark-950 font-bold px-2 py-0.5 rounded-full hidden" style="background-color: rgb(200, 250, 30);">Copied!</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-dark-900 border border-white/10 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="map-pin" aria-hidden="true" class="lucide lucide-map-pin w-4 h-4 text-gray-300"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <span data-editable="true" spellcheck="false">Yogyakarta, Indonesia</span>
+        </div>
+      </div>
+
+      <!-- Kanan: Ikon Sosial Media (Bisa edit link saat Mode Edit aktif) -->
+          <div class="social-links">
+      <!-- GitHub -->
+      <a href="https://github.com/SIDAPI" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+      </a>
+
+      <!-- Instagram -->
+      <a href="https://instagram.com/sdpi_pc07" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+      </a>
+
+      <!-- TikTok -->
+      <a href="https://tiktok.com/@dpdisini" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+      </a>
+
+      <!-- YouTube -->
+      <a href="https://youtube.com/@sidapi" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+      </a>
+    </div>
+    </div>
+
+    <!-- Karakter Doodle Biru Mengintip di Pojok Kanan Bawah -->
+    <svg class="hidden sm:block w-24 h-28 text-accent-blue absolute bottom-0 right-4 pointer-events-none" viewBox="0 0 110 130" fill="currentColor">
+      <path d="M25 130 C25 75, 95 75, 105 130 Z"></path>
+      <!-- Tangan Peace Sign -->
+      <path d="M35 88 L22 52 M35 88 L44 50" stroke="currentColor" stroke-width="9" stroke-linecap="round"></path>
+      <!-- Mata & Mulut -->
+      <circle cx="55" cy="96" r="4" fill="#09090D"></circle>
+      <circle cx="78" cy="94" r="4" fill="#09090D"></circle>
+      <path d="M56 108 Q68 122 82 106 Z" fill="#09090D"></path>
+    </svg>
+  </footer>
+
+  <!-- ================= MODAL INTERAKTIF (SHOWREEL / DETAIL PROJECT) ================= -->
+  <div id="customModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-dark-900 border border-white/15 rounded-3xl max-w-xl w-full p-6 sm:p-8 relative shadow-2xl">
+      <button onclick="closeModal()" aria-label="Tutup Modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-dark-800 hover:bg-accent-lime hover:text-dark-950 flex items-center justify-center transition-colors cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+      <div id="modalContent">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-purple text-white px-3 py-1 rounded-full mb-3">Edit Tautan</span>
+          <h3 class="font-display text-2xl text-white mb-3">Link Dribbble</h3>
+          <input type="url" id="socialUrlInput" value="tiktok.com/@dpdisini" placeholder="https://dribbble.com/username" class="w-full bg-dark-800 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-4">
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-dark-800 text-gray-300 text-sm cursor-pointer">Batal</button>
+            <button id="saveSocialBtn" class="px-5 py-2 rounded-full bg-accent-lime text-dark-950 font-bold text-sm cursor-pointer">Simpan Link</button>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT INTERAKTIVITAS ================= -->
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // Toggle Menu Mobile
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Modal Handler
+    const modal = document.getElementById('customModal');
+    const modalContent = document.getElementById('modalContent');
+    let isEditMode = false;
+
+    // Buka Modal Editor Gambar (Upload File Lokal atau URL)
+    function openImageEditor(targetId, labelTitle, includeVideo = false) {
+      const container = document.getElementById(targetId);
+      const currentVideoUrl = container?.getAttribute('data-video-url') || '';
+
+      modalContent.innerHTML = `
+        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-lime text-dark-950 px-3 py-1 rounded-full mb-3">Kustomisasi Media</span>
+        <h3 class="font-display text-2xl text-white mb-4">${labelTitle}</h3>
+
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-gray-300 font-semibold mb-1.5">1. Unggah Gambar dari Perangkat</label>
+            <input type="file" id="localImgInput" accept="image/*" class="w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-accent-purple file:text-white hover:file:bg-purple-500 cursor-pointer bg-dark-800 rounded-xl p-2 border border-white/10" />
+          </div>
+
+          <div>
+            <label class="block text-gray-300 font-semibold mb-1.5">2. Atau Tempel URL Gambar</label>
+            <input type="url" id="urlImgInput" placeholder="https://contoh.com/gambar-anda.jpg" class="w-full bg-dark-800 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-lime" />
+          </div>
+
+          ${includeVideo ? `
+          <div>
+            <label class="block text-gray-300 font-semibold mb-1.5">3. Link Embed Video Showreel (YouTube / MP4)</label>
+            <input type="url" id="videoUrlInput" value="${currentVideoUrl}" placeholder="https://www.youtube.com/embed/..." class="w-full bg-dark-800 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-lime" />
+          </div>` : ''}
+
+          <div class="flex justify-end gap-2 pt-3">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-dark-800 text-gray-300 hover:text-white font-semibold cursor-pointer">Batal</button>
+            <button onclick="applyImageChanges('${targetId}', ${includeVideo})" class="px-5 py-2 rounded-full bg-accent-lime text-dark-950 font-bold cursor-pointer">Terapkan</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function applyImageChanges(targetId, includeVideo) {
+      const container = document.getElementById(targetId);
+      const fileInput = document.getElementById('localImgInput');
+      const urlInput = document.getElementById('urlImgInput').value.trim();
+
+      if (includeVideo) {
+        const videoUrl = document.getElementById('videoUrlInput').value.trim();
+        container.setAttribute('data-video-url', videoUrl);
+      }
+
+      const replaceWithImg = (src) => {
+        if (targetId === 'heroAvatarContainer') {
+          const btn = container.querySelector('.img-edit-trigger');
+          container.innerHTML = `<img src="${src}" alt="Custom Avatar" class="w-full h-full object-cover rounded-3xl border-2 border-accent-lime shadow-2xl" />`;
+          if (btn) container.prepend(btn);
+        } else if (targetId === 'showreelThumbContainer') {
+          container.innerHTML = `
+            <img src="${src}" alt="Showreel Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-accent-lime text-dark-950 flex items-center justify-center shadow-2xl">
+                <i data-lucide="play" class="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1"></i>
+              </div>
+            </div>
+          `;
+          lucide.createIcons();
+        } else {
+          container.innerHTML = `<img src="${src}" alt="Project Cover" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`;
+        }
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          replaceWithImg(e.target.result);
+          closeModal();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlInput) {
+        replaceWithImg(urlInput);
+        closeModal();
+      } else {
+        closeModal();
+      }
+    }
+
+    function setAccentColor(hex) {
+      tailwind.config.theme.extend.colors.accent.lime = hex;
+      document.querySelectorAll('.bg-accent-lime').forEach(el => el.style.backgroundColor = hex);
+      document.querySelectorAll('.text-accent-lime').forEach(el => el.style.color = hex);
+      document.querySelectorAll('.border-accent-lime').forEach(el => el.style.borderColor = hex);
+    }
+
+    function handleProjectCardClick(cardEl) {
+      const title = cardEl.querySelector('.proj-title').innerText;
+      const cat = cardEl.querySelector('.proj-cat').innerText;
+      const descEl = cardEl.querySelector('.proj-desc');
+      const desc = descEl ? descEl.innerText : '';
+
+      if (isEditMode) {
+        modalContent.innerHTML = `
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-lime text-dark-950 px-3 py-1 rounded-full mb-3">Edit Deskripsi Proyek</span>
+          <h3 class="font-display text-2xl text-white mb-3">${title}</h3>
+          <textarea id="editProjDescInput" rows="4" class="w-full bg-dark-800 border border-white/15 rounded-2xl p-3.5 text-sm text-white focus:outline-none focus:border-accent-lime mb-4">${desc}</textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-dark-800 text-gray-300 text-sm cursor-pointer">Batal</button>
+            <button id="saveProjDescBtn" class="px-5 py-2 rounded-full bg-accent-lime text-dark-950 font-bold text-sm cursor-pointer">Simpan Deskripsi</button>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        document.getElementById('saveProjDescBtn').onclick = () => {
+          descEl.innerText = document.getElementById('editProjDescInput').value;
+          closeModal();
+        };
+      } else {
+        openProjectDetail(title, cat, desc);
+      }
+    }
+
+    function handleSocialClick(e, anchorEl, platform) {
+      if (isEditMode) {
+        e.preventDefault();
+        const currentHref = anchorEl.getAttribute('href');
+        modalContent.innerHTML = `
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-purple text-white px-3 py-1 rounded-full mb-3">Edit Tautan</span>
+          <h3 class="font-display text-2xl text-white mb-3">Link ${platform}</h3>
+          <input type="url" id="socialUrlInput" value="${currentHref === '#' ? '' : currentHref}" placeholder="https://${platform.toLowerCase()}.com/username" class="w-full bg-dark-800 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mb-4" />
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-dark-800 text-gray-300 text-sm cursor-pointer">Batal</button>
+            <button id="saveSocialBtn" class="px-5 py-2 rounded-full bg-accent-lime text-dark-950 font-bold text-sm cursor-pointer">Simpan Link</button>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        document.getElementById('saveSocialBtn').onclick = () => {
+          const val = document.getElementById('socialUrlInput').value.trim();
+          anchorEl.setAttribute('href', val || '#');
+          if (val) anchorEl.setAttribute('target', '_blank');
+          closeModal();
+        };
+      }
+    }
+
+    // Editor Tautan Website Komunitas & YouTube Short Movie Minecraft
+    function handleCustomLinkClick(e, anchorEl, titleLabel) {
+      if (isEditMode) {
+        e.preventDefault();
+        const currentHref = anchorEl.getAttribute('href') || '';
+        modalContent.innerHTML = `
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-lime text-dark-950 px-3 py-1 rounded-full mb-3">Kustomisasi Tautan</span>
+          <h3 class="font-display text-2xl text-white mb-3">${titleLabel}</h3>
+          <p class="text-xs text-gray-400 mb-3">Masukkan URL lengkap tujuan tombol ini (contoh: https://...):</p>
+          <input type="url" id="customLinkUrlInput" value="${currentHref}" placeholder="https://..." class="w-full bg-dark-800 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent-lime mb-4" />
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-dark-800 text-gray-300 text-sm cursor-pointer">Batal</button>
+            <button id="saveCustomLinkBtn" class="px-5 py-2 rounded-full bg-accent-lime text-dark-950 font-bold text-sm cursor-pointer">Simpan URL</button>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        document.getElementById('saveCustomLinkBtn').onclick = () => {
+          const val = document.getElementById('customLinkUrlInput').value.trim();
+          if (val) {
+            anchorEl.setAttribute('href', val);
+            anchorEl.setAttribute('target', '_blank');
+          }
+          closeModal();
+        };
+      }
+    }
+
+    function openProjectDetail(title, category, desc) {
+      modalContent.innerHTML = `
+        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-accent-purple text-white px-3 py-1 rounded-full mb-3">${category}</span>
+        <h3 class="font-display text-2xl sm:text-3xl text-white mb-3">${title}</h3>
+        <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">${desc}</p>
+        <div class="flex items-center justify-end pt-4 border-t border-white/10 text-xs text-gray-400">
+          <button onclick="closeModal()" class="bg-accent-lime text-dark-950 font-bold px-4 py-2 rounded-full cursor-pointer">Tutup</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Salin Email ke Clipboard
+    function copyEmail() {
+      const email = document.getElementById('emailText').innerText;
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const badge = document.getElementById('copyBadge');
+      badge.classList.remove('hidden');
+      setTimeout(() => badge.classList.add('hidden'), 2000);
+    }
+  </script>
+
+</body></html>
